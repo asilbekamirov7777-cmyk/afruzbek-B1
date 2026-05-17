@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deutsch B1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0c29">
+<title>🇩🇪 Deutsch B1</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0f0c29;--bg2:#1a1a4e;--bg3:#24243e;
+    --gold:#f0c040;--orange:#f08040;--green:#50c878;--blue:#8090ff;--red:#e05050;
+    --text:#e8e8f0;--muted:rgba(255,255,255,0.4);--card:rgba(255,255,255,0.05);
+    --border:rgba(255,255,255,0.1);
+  }
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:linear-gradient(135deg,var(--bg) 0%,var(--bg2) 50%,var(--bg3) 100%);
+    font-family:'DM Sans',sans-serif;color:var(--text);
+    display:flex;flex-direction:column;
+  }
+  #app{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:72px}
+  /* scrollbar hidden */
+  #app::-webkit-scrollbar{display:none}
+
+  /* ── HEADER ── */
+  .header{padding:20px 20px 0;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-1px}
+  .logo span{color:var(--gold)}
+  .stats{display:flex;gap:10px}
+  .stat{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700}
+
+  /* ── PROGRESS ── */
+  .prog-wrap{padding:14px 20px 0}
+  .prog-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .prog-bar{height:6px;border-radius:3px;background:rgba(255,255,255,0.1);overflow:hidden}
+  .prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--orange));transition:width .6s ease}
+
+  /* ── SECTION TITLE ── */
+  .section-title{padding:20px 20px 8px;font-size:11px;font-weight:700;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:2px}
+
+  /* ── DAY CARD ── */
+  .day-card{margin:0 16px 10px;border-radius:16px;padding:14px 16px;cursor:pointer;transition:transform .15s,opacity .15s;display:flex;align-items:center;gap:12px;border:1px solid transparent}
+  .day-card.locked{opacity:.4;cursor:default;background:var(--card);border-color:var(--border)}
+  .day-card.active{background:linear-gradient(135deg,rgba(240,192,64,.12),rgba(240,128,64,.08));border-color:rgba(240,192,64,.3)}
+  .day-card.done{background:linear-gradient(135deg,rgba(80,200,120,.15),rgba(40,160,80,.1));border-color:rgba(80,200,120,.3)}
+  .day-card.active:active{transform:scale(.98)}
+  .day-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+  .day-num.locked-n{background:rgba(255,255,255,0.08);color:#666}
+  .day-num.active-n{background:var(--gold);color:#1a1a1a}
+  .day-num.done-n{background:var(--green);color:#fff}
+  .day-info{flex:1}
+  .day-title{font-size:15px;font-weight:700;margin-bottom:2px}
+  .day-meta{font-size:12px;color:var(--muted)}
+  .day-arrow{font-size:20px;color:rgba(255,255,255,0.25)}
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,12,41,.97);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0 env(safe-area-inset-bottom,16px);backdrop-filter:blur(20px);z-index:100}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.3);font-size:11px;font-weight:700;font-family:'DM Sans',sans-serif;transition:color .2s;padding:4px 20px}
+  .nav-btn.active{color:var(--gold)}
+  .nav-icon{font-size:22px;line-height:1}
+
+  /* ── LESSON HEADER ── */
+  .lesson-header{padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .back-btn{background:rgba(255,255,255,.08);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;flex-shrink:0}
+  .lesson-day-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .lesson-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}
+
+  /* ── TABS ── */
+  .tabs{display:flex;margin:16px 20px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px}
+  .tab-btn{flex:1;padding:9px 0;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+  .tab-btn.active{background:var(--gold);color:#1a1a1a}
+  .tab-btn:not(.active){background:transparent;color:rgba(255,255,255,.5)}
+
+  /* ── FLASHCARD ── */
+  .card-wrap{padding:0 20px}
+  .flashcard{background:linear-gradient(135deg,rgba(240,192,64,.12),rgba(240,128,64,.08));border:1px solid rgba(240,192,64,.25);border-radius:20px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;cursor:pointer;text-align:center;transition:transform .1s;user-select:none}
+  .flashcard:active{transform:scale(.98)}
+  .card-de{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--gold);margin-bottom:8px}
+  .card-uz{font-size:22px;font-weight:600;color:#fff}
+  .card-ex{font-size:13px;color:rgba(255,255,255,.45);margin-top:10px;font-style:italic}
+  .card-hint{font-size:12px;color:rgba(255,255,255,.25);margin-top:6px}
+  .card-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
+  .card-nav-btn{background:rgba(255,255,255,.06);border:1px solid var(--border);color:#fff;border-radius:12px;padding:8px 24px;font-size:20px;cursor:pointer;transition:opacity .2s}
+  .card-nav-btn:disabled{opacity:.3;cursor:default}
+  .card-counter{font-size:13px;color:var(--muted);font-weight:700}
+
+  /* ── GRAMMAR ── */
+  .grammar-card{margin:0 20px;background:rgba(80,120,255,.08);border:1px solid rgba(80,120,255,.2);border-radius:20px;padding:20px}
+  .grammar-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--blue);margin-bottom:10px}
+  .grammar-text{font-size:14px;line-height:1.7;color:rgba(255,255,255,.7);margin-bottom:14px}
+  .grammar-ex{background:rgba(80,120,255,.1);border-radius:10px;padding:9px 13px;font-size:13px;color:#c0c8ff;margin-bottom:7px}
+
+  /* ── BUTTONS ── */
+  .complete-btn{margin:20px;width:calc(100% - 40px);padding:16px;background:linear-gradient(135deg,var(--gold),var(--orange));border:none;border-radius:16px;color:#1a1a1a;font-size:16px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.5px;transition:opacity .2s}
+  .complete-btn:disabled{opacity:.5;cursor:default}
+  .quiz-btn{margin:10px 20px 0;width:calc(100% - 40px);padding:14px;background:rgba(80,120,255,.15);border:1px solid rgba(80,120,255,.3);border-radius:16px;color:var(--blue);font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+  /* ── QUIZ ── */
+  .quiz-wrap{padding:0 20px 20px}
+  .quiz-counter{font-size:12px;color:var(--muted);text-align:right;padding-top:16px;font-weight:600}
+  .quiz-q{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--gold);text-align:center;padding:24px 0 16px}
+  .quiz-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:22px}
+  .quiz-opt{display:block;width:100%;margin-bottom:10px;padding:15px 20px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;text-align:left;border:1px solid var(--border);background:rgba(255,255,255,.05);color:#fff;font-family:'DM Sans',sans-serif;transition:all .2s}
+  .quiz-opt.correct{background:rgba(80,200,120,.2);border-color:rgba(80,200,120,.4);color:var(--green)}
+  .quiz-opt.wrong{background:rgba(220,80,80,.2);border-color:rgba(220,80,80,.4);color:var(--red)}
+  .quiz-done{text-align:center;padding:40px 20px}
+  .quiz-emoji{font-size:64px;margin-bottom:16px}
+  .quiz-score{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--gold)}
+  .quiz-msg{color:var(--muted);margin-top:8px;font-size:14px}
+
+  /* ── NOTIFICATION ── */
+  .notif{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:30px;font-weight:700;font-size:14px;z-index:999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4);animation:slideDown .3s ease;pointer-events:none}
+  .notif.success{background:rgba(80,200,120,.95);color:#fff}
+  .notif.info{background:rgba(80,120,255,.95);color:#fff}
+  @keyframes slideDown{from{top:-20px;opacity:0}to{top:20px;opacity:1}}
+
+  /* ── STATS VIEW ── */
+  .stats-view{padding:20px}
+  .stat-big-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:14px;text-align:center}
+  .stat-big-num{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--gold)}
+  .stat-big-label{font-size:14px;color:var(--muted);margin-top:4px}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .level-bar{margin-top:16px}
+  .level-item{margin-bottom:12px}
+  .level-name{font-size:13px;font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between}
+  .level-track{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .level-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--orange));transition:width .8s ease}
+
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- HOME VIEW -->
+  <div id="view-home">
+    <div class="header">
+      <div class="logo">🇩🇪 <span>Deutsch</span></div>
+      <div class="stats">
+        <div class="stat" id="stat-streak">🔥 0</div>
+        <div class="stat" id="stat-xp">⭐ 0</div>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label" id="prog-label">0/28 kun bajarildi</div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="curriculum-list"></div>
+  </div>
+
+  <!-- LESSON VIEW -->
+  <div id="view-lesson" class="hidden">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="showHome()">←</button>
+      <div>
+        <div class="lesson-day-label" id="lesson-day-label"></div>
+        <div class="lesson-title" id="lesson-title"></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('vocab')">📚 Lug'at</button>
+      <button class="tab-btn" onclick="switchTab('grammar')">📖 Grammatika</button>
+    </div>
+    <div id="tab-vocab">
+      <div class="card-wrap">
+        <div class="flashcard" onclick="flipCard()" id="flashcard">
+          <div class="card-de" id="card-de"></div>
+          <div class="card-hint">👆 bosing — tarjimani ko'ring</div>
+        </div>
+      </div>
+      <div class="card-nav">
+        <button class="card-nav-btn" onclick="prevCard()" id="btn-prev">←</button>
+        <span class="card-counter" id="card-counter">1/5</span>
+        <button class="card-nav-btn" onclick="nextCard()" id="btn-next">→</button>
+      </div>
+      <button class="quiz-btn" onclick="startQuiz()">🎯 Quiz boshlash</button>
+    </div>
+    <div id="tab-grammar" class="hidden">
+      <div class="grammar-card">
+        <div class="grammar-title" id="grammar-title"></div>
+        <div class="grammar-text" id="grammar-text"></div>
+        <div id="grammar-examples"></div>
+      </div>
+    </div>
+    <button class="complete-btn" id="complete-btn" onclick="completeDay()">✓ Kunni yakunlash</button>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="view-quiz" class="hidden">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="showLesson()">←</button>
+      <div class="lesson-title">Quiz</div>
+    </div>
+    <div class="quiz-wrap" id="quiz-content"></div>
+  </div>
+
+  <!-- STATS VIEW -->
+  <div id="view-stats" class="hidden">
+    <div style="padding:20px 20px 0">
+      <div class="lesson-title" style="font-family:'Syne',sans-serif;font-size:22px">📊 Statistika</div>
+    </div>
+    <div class="stats-view">
+      <div class="stat-row" style="margin-bottom:14px">
+        <div class="stat-big-card">
+          <div class="stat-big-num" id="s-streak">0</div>
+          <div class="stat-big-label">🔥 Ketma-ket kun</div>
+        </div>
+        <div class="stat-big-card">
+          <div class="stat-big-num" id="s-xp">0</div>
+          <div class="stat-big-label">⭐ Umumiy XP</div>
+        </div>
+      </div>
+      <div class="stat-big-card">
+        <div class="stat-big-num" id="s-done">0/28</div>
+        <div class="stat-big-label">✅ Bajarilgan kunlar</div>
+      </div>
+      <div style="margin-top:20px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px">Daraja yo'li</div>
+      <div class="level-bar" id="level-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showHome()">
+    <span class="nav-icon">🏠</span><span>Bosh</span>
+  </button>
+  <button class="nav-btn" id="nav-stats" onclick="showStats()">
+    <span class="nav-icon">📊</span><span>Natija</span>
+  </button>
+  <button class="nav-btn" id="nav-info" onclick="showInfo()">
+    <span class="nav-icon">ℹ️</span><span>Ma'lumot</span>
+  </button>
+</div>
+
+<div id="notif" class="notif hidden"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const curriculum = [
+  {week:1,title:"Alifbo va Talaffuz",days:[
+    {day:1,title:"Nemis alifbosi",vocab:[
+      {de:"der Apfel",uz:"olma",ex:"Der Apfel ist rot."},
+      {de:"die Blume",uz:"gul",ex:"Die Blume ist schön."},
+      {de:"das Buch",uz:"kitob",ex:"Das Buch ist neu."},
+      {de:"die Katze",uz:"mushuk",ex:"Die Katze schläft."},
+      {de:"der Hund",uz:"it",ex:"Der Hund bellt."}
+    ],grammar:{title:"Artikl: der, die, das",exp:"Nemis tilida har bir ot uchta jinsdan biriga tegishli: erkak (der), urg'ochi (die), neytral (das). Bularni so'z bilan birga yodlash kerak!",examples:["der Mann — erkak kishi","die Frau — ayol kishi","das Kind — bola"]}},
+    {day:2,title:"Salom va xayrlashuv",vocab:[
+      {de:"Hallo",uz:"Salom",ex:"Hallo! Wie geht es dir?"},
+      {de:"Guten Morgen",uz:"Xayrli tong",ex:"Guten Morgen, Mama!"},
+      {de:"Guten Tag",uz:"Xayrli kun",ex:"Guten Tag, Herr Müller."},
+      {de:"Guten Abend",uz:"Xayrli kech",ex:"Guten Abend, alle!"},
+      {de:"Auf Wiedersehen",uz:"Xayr",ex:"Auf Wiedersehen!"}
+    ],grammar:{title:"Sein fe'li (bo'lmoq)",exp:"Sein fe'li eng muhim fe'l. Uni to'liq yodlang!",examples:["ich bin — men...man","du bist — sen...san","er/sie/es ist — u...dir","wir sind — biz...miz"]}},
+    {day:3,title:"Raqamlar 1-20",vocab:[
+      {de:"eins",uz:"bir",ex:"Ich habe eins."},
+      {de:"zwei",uz:"ikki",ex:"Zwei Äpfel."},
+      {de:"drei",uz:"uch",ex:"Drei Katzen."},
+      {de:"zehn",uz:"o'n",ex:"Zehn Bücher."},
+      {de:"zwanzig",uz:"yigirma",ex:"Zwanzig Minuten."}
+    ],grammar:{title:"Savol tuzish",exp:"Nemis tilida savol tuzishda fe'l birinchi o'ringa o'tadi.",examples:["Du bist müde. → Bist du müde?","Er kommt. → Kommt er?","Sie heißt Anna. → Heißt sie Anna?"]}},
+    {day:4,title:"Oila a'zolari",vocab:[
+      {de:"die Mutter",uz:"ona",ex:"Meine Mutter ist nett."},
+      {de:"der Vater",uz:"ota",ex:"Mein Vater arbeitet."},
+      {de:"die Schwester",uz:"singling",ex:"Meine Schwester heißt Lena."},
+      {de:"der Bruder",uz:"aka/uka",ex:"Mein Bruder ist jung."},
+      {de:"die Familie",uz:"oila",ex:"Meine Familie ist groß."}
+    ],grammar:{title:"Egalik olmoshlari",exp:"Biror narsaning kimga tegishli ekanini bildiradi.",examples:["mein Vater — mening otam","deine Mutter — sening onang","sein Bruder — uning ukasi (erkak)","ihr Bruder — uning ukasi (ayol)"]}},
+    {day:5,title:"Ranglar",vocab:[
+      {de:"rot",uz:"qizil",ex:"Das Auto ist rot."},
+      {de:"blau",uz:"ko'k",ex:"Der Himmel ist blau."},
+      {de:"grün",uz:"yashil",ex:"Das Gras ist grün."},
+      {de:"gelb",uz:"sariq",ex:"Die Sonne ist gelb."},
+      {de:"schwarz",uz:"qora",ex:"Die Katze ist schwarz."}
+    ],grammar:{title:"Sifatlar (Adjektive)",exp:"Sifatlar otdan oldin yoki keyin kelishi mumkin.",examples:["Das Auto ist rot. — Mashina qizil.","Ein rotes Auto. — Qizil mashina.","Die große Blume. — Katta gul."]}},
+    {day:6,title:"Hafta kunlari",vocab:[
+      {de:"Montag",uz:"Dushanba",ex:"Am Montag lerne ich."},
+      {de:"Dienstag",uz:"Seshanba",ex:"Am Dienstag arbeite ich."},
+      {de:"Mittwoch",uz:"Chorshanba",ex:"Am Mittwoch gehe ich."},
+      {de:"Donnerstag",uz:"Payshanba",ex:"Am Donnerstag esse ich."},
+      {de:"Freitag",uz:"Juma",ex:"Am Freitag komme ich."}
+    ],grammar:{title:"Vaqt ifodalari",exp:"Vaqtni ifodalash uchun 'am' + kun nomi ishlatiladi.",examples:["am Montag — dushanbada","am Wochenende — dam olish kunlari","jeden Tag — har kuni"]}},
+    {day:7,title:"1-hafta takrori",vocab:[
+      {de:"gut",uz:"yaxshi",ex:"Ich bin gut."},
+      {de:"schlecht",uz:"yomon",ex:"Das ist schlecht."},
+      {de:"ja",uz:"ha",ex:"Ja, natürlich!"},
+      {de:"nein",uz:"yo'q",ex:"Nein, danke."},
+      {de:"danke",uz:"rahmat",ex:"Danke schön!"}
+    ],grammar:{title:"1-hafta xulosasi",exp:"Bu hafta: artiklar, sein fe'li, egalik olmoshlari, sifatlar, vaqt ifodalari.",examples:["Ich bin ein Student.","Mein Vater ist groß.","Am Montag lerne ich Deutsch."]}}
+  ]},
+  {week:2,title:"Kundalik Muloqot",days:[
+    {day:8,title:"Do'konda",vocab:[
+      {de:"kaufen",uz:"sotib olmoq",ex:"Ich kaufe Brot."},
+      {de:"teuer",uz:"qimmat",ex:"Das ist zu teuer!"},
+      {de:"billig",uz:"arzon",ex:"Das ist billig."},
+      {de:"der Preis",uz:"narx",ex:"Was ist der Preis?"},
+      {de:"der Markt",uz:"bozor",ex:"Ich gehe zum Markt."}
+    ],grammar:{title:"Akkusativ kelishigi",exp:"To'g'ri to'ldiruvchi (nima? kimni?) Akkusativ kelishigida bo'ladi. 'der' → 'den' bo'ladi.",examples:["Ich kaufe den Apfel.","Ich sehe den Mann.","Ich habe einen Hund."]}},
+    {day:9,title:"Taom va ichimlik",vocab:[
+      {de:"das Brot",uz:"non",ex:"Ich esse Brot."},
+      {de:"das Wasser",uz:"suv",ex:"Ich trinke Wasser."},
+      {de:"der Kaffee",uz:"qahva",ex:"Ich mag Kaffee."},
+      {de:"das Fleisch",uz:"go'sht",ex:"Das Fleisch ist gut."},
+      {de:"der Reis",uz:"guruch",ex:"Ich esse Reis."}
+    ],grammar:{title:"Modal fe'l: mögen",exp:"'Mögen' yoqtirish uchun ishlatiladi.",examples:["Ich mag Pizza. — Men pizzani yaxshi ko'raman.","Er mag Musik. — U musiqani yaxshi ko'radi.","Wir mögen Sport. — Biz sportni yaxshi ko'ramiz."]}},
+    {day:10,title:"Yo'l so'rash",vocab:[
+      {de:"links",uz:"chapga",ex:"Gehen Sie links!"},
+      {de:"rechts",uz:"o'ngga",ex:"Gehen Sie rechts!"},
+      {de:"geradeaus",uz:"to'g'ri",ex:"Gehen Sie geradeaus!"},
+      {de:"die Straße",uz:"ko'cha",ex:"Die Straße ist lang."},
+      {de:"weit",uz:"uzoq",ex:"Ist es weit?"}
+    ],grammar:{title:"Imperativ (Buyruq mayli)",exp:"Buyruq yoki iltimos bildirish uchun ishlatiladi.",examples:["Geh! — Ket! (sen)","Gehen Sie! — Keting! (siz)","Komm her! — Bu yerga kel!"]}},
+    {day:11,title:"Kasb va ish",vocab:[
+      {de:"der Arzt",uz:"shifokor",ex:"Er ist Arzt."},
+      {de:"der Lehrer",uz:"o'qituvchi",ex:"Sie ist Lehrerin."},
+      {de:"arbeiten",uz:"ishlash",ex:"Ich arbeite viel."},
+      {de:"das Büro",uz:"ofis",ex:"Das Büro ist groß."},
+      {de:"der Student",uz:"talaba",ex:"Ich bin Student."}
+    ],grammar:{title:"Haben fe'li",exp:"'Haben' — egalikni ifodalaydi.",examples:["ich habe — menda bor","du hast — senda bor","er/sie hat — unda bor","wir haben — bizda bor"]}},
+    {day:12,title:"Vaqt va soat",vocab:[
+      {de:"die Uhr",uz:"soat",ex:"Wie viel Uhr ist es?"},
+      {de:"früh",uz:"erta",ex:"Ich stehe früh auf."},
+      {de:"spät",uz:"kech",ex:"Es ist spät."},
+      {de:"jetzt",uz:"hozir",ex:"Was machst du jetzt?"},
+      {de:"morgen",uz:"ertaga",ex:"Morgen lerne ich."}
+    ],grammar:{title:"Vaqtni o'qish",exp:"Soatni nemischa o'qish.",examples:["Es ist 3 Uhr. — Soat 3.","Es ist halb vier. — Soat 3:30.","Es ist Viertel nach drei. — Soat 3:15."]}},
+    {day:13,title:"Ob-havo",vocab:[
+      {de:"das Wetter",uz:"ob-havo",ex:"Das Wetter ist schön."},
+      {de:"die Sonne",uz:"quyosh",ex:"Die Sonne scheint."},
+      {de:"der Regen",uz:"yomg'ir",ex:"Es regnet."},
+      {de:"kalt",uz:"sovuq",ex:"Es ist kalt."},
+      {de:"warm",uz:"issiq",ex:"Es ist warm."}
+    ],grammar:{title:"Es gibt (mavjud)",exp:"'Es gibt' biror narsaning mavjudligini bildiradi.",examples:["Es gibt viel Regen.","Es gibt keine Sonne.","Es gibt ein Problem."]}},
+    {day:14,title:"2-hafta takrori",vocab:[
+      {de:"verstehen",uz:"tushunmoq",ex:"Ich verstehe das."},
+      {de:"sprechen",uz:"gapirmoq",ex:"Ich spreche Deutsch."},
+      {de:"lernen",uz:"o'rganmoq",ex:"Ich lerne jeden Tag."},
+      {de:"schreiben",uz:"yozmoq",ex:"Ich schreibe einen Brief."},
+      {de:"lesen",uz:"o'qimoq",ex:"Ich lese ein Buch."}
+    ],grammar:{title:"Präsens takrori",exp:"Fe'l tuslash: regulyar fe'llar qoidasi.",examples:["ich lerne, du lernst, er lernt","wir lernen, ihr lernt, sie lernen","Ich lerne Deutsch."]}}
+  ]},
+  {week:3,title:"Grammatika Chuqurlashishi",days:[
+    {day:15,title:"O'tgan zamon (Perfekt)",vocab:[
+      {de:"gemacht",uz:"qildi (qilgan)",ex:"Ich habe das gemacht."},
+      {de:"gegessen",uz:"yedi (yegan)",ex:"Er hat gegessen."},
+      {de:"gekauft",uz:"sotib oldi",ex:"Sie hat Brot gekauft."},
+      {de:"gespielt",uz:"o'ynadi",ex:"Wir haben gespielt."},
+      {de:"geschlafen",uz:"uxladi",ex:"Ich habe geschlafen."}
+    ],grammar:{title:"Perfekt — o'tgan zamon",exp:"Ko'p hollarda 'haben/sein + Partizip II' bilan yasaladi.",examples:["Ich habe gelernt. — Men o'rgandim.","Er ist gegangen. — U ketdi.","Sie hat gekauft. — U sotib oldi."]}},
+    {day:16,title:"Modal fe'llar",vocab:[
+      {de:"können",uz:"qila olmoq",ex:"Ich kann schwimmen."},
+      {de:"müssen",uz:"kerak (majburiy)",ex:"Ich muss lernen."},
+      {de:"wollen",uz:"xohlamoq",ex:"Ich will schlafen."},
+      {de:"dürfen",uz:"ruxsat",ex:"Darf ich fragen?"},
+      {de:"sollen",uz:"kerak (boshqa)",ex:"Du sollst kommen."}
+    ],grammar:{title:"Modal fe'llar",exp:"Modal fe'llar bosh fe'l bilan birga keladi. Bosh fe'l oxirga o'tadi.",examples:["Ich kann Deutsch sprechen.","Du musst jetzt gehen.","Er will Pizza essen."]}},
+    {day:17,title:"Bo'ysunuvchi gaplar",vocab:[
+      {de:"weil",uz:"chunki",ex:"Ich lerne, weil es wichtig ist."},
+      {de:"dass",uz:"...ekanini",ex:"Ich glaube, dass er kommt."},
+      {de:"obwohl",uz:"garchi...bo'lsa ham",ex:"Obwohl er müde ist, lernt er."},
+      {de:"wenn",uz:"agar / qachon",ex:"Wenn es regnet, bleibe ich."},
+      {de:"aber",uz:"lekin",ex:"Ich will, aber ich kann nicht."}
+    ],grammar:{title:"Bo'ysunuvchi gaplar",exp:"'Weil, dass, obwohl, wenn' — fe'l oxirga o'tadi!",examples:["Ich lerne, weil ich B1 brauche.","Er sagt, dass er kommt.","Wenn ich Zeit habe, lese ich."]}},
+    {day:18,title:"Dativ kelishigi",vocab:[
+      {de:"geben",uz:"bermoq",ex:"Ich gebe dir das Buch."},
+      {de:"helfen",uz:"yordam bermoq",ex:"Er hilft mir."},
+      {de:"gehören",uz:"tegishli bo'lmoq",ex:"Das gehört mir."},
+      {de:"mit",uz:"bilan",ex:"Ich gehe mit ihm."},
+      {de:"bei",uz:"yonida / da",ex:"Ich bin bei der Arbeit."}
+    ],grammar:{title:"Dativ kelishigi",exp:"Bilvosita to'ldiruvchi (kimga?) Dativ kelishigida bo'ladi.",examples:["Ich helfe dem Mann.","Sie gibt der Frau das Buch.","Er schreibt dem Kind."]}},
+    {day:19,title:"Kelajak zamon",vocab:[
+      {de:"werden",uz:"bo'lmoq (kelajak)",ex:"Ich werde lernen."},
+      {de:"planen",uz:"rejalashtirmoq",ex:"Ich plane eine Reise."},
+      {de:"nächste Woche",uz:"kelasi hafta",ex:"Nächste Woche reise ich."},
+      {de:"bald",uz:"tez orada",ex:"Bald komme ich."},
+      {de:"in Zukunft",uz:"kelajakda",ex:"In Zukunft spreche ich gut."}
+    ],grammar:{title:"Futur I (Kelajak zamon)",exp:"'werden + Infinitiv' yoki hozirgi zamon + vaqt ifodasi.",examples:["Ich werde Deutsch lernen.","Er wird kommen.","Wir werden reisen."]}},
+    {day:20,title:"Passiv konstruksiya",vocab:[
+      {de:"werden",uz:"qilinmoq",ex:"Das Buch wird gelesen."},
+      {de:"gebaut",uz:"qurilgan",ex:"Das Haus wurde gebaut."},
+      {de:"gemacht",uz:"qilingan",ex:"Es wird gemacht."},
+      {de:"geöffnet",uz:"ochilgan",ex:"Der Laden wird geöffnet."},
+      {de:"geschlossen",uz:"yopilgan",ex:"Es wird geschlossen."}
+    ],grammar:{title:"Passiv",exp:"Kim qilayotgani emas, nima qilinayotgani muhim.",examples:["Das Buch wird gelesen. — Kitob o'qilmoqda.","Das Haus wird gebaut. — Uy qurilmoqda.","Die Tür wird geöffnet. — Eshik ochilmoqda."]}},
+    {day:21,title:"3-hafta takrori",vocab:[
+      {de:"obwohl",uz:"garchi",ex:"Obwohl es schwer ist, lerne ich."},
+      {de:"deshalb",uz:"shuning uchun",ex:"Ich bin müde, deshalb schlafe ich."},
+      {de:"trotzdem",uz:"baribir",ex:"Es regnet, trotzdem gehe ich."},
+      {de:"außerdem",uz:"bundan tashqari",ex:"Außerdem lese ich viel."},
+      {de:"zuerst",uz:"avval",ex:"Zuerst esse ich, dann lerne ich."}
+    ],grammar:{title:"Bog'lovchilar",exp:"Gaplarni mantiqli bog'lash uchun ishlatiladi.",examples:["Ich bin müde, deshalb schlafe ich früh.","Es ist schwer, trotzdem lerne ich.","Zuerst lerne ich, dann schlafe ich."]}}
+  ]},
+  {week:4,title:"B1 Tayyorgarlik",days:[
+    {day:22,title:"Fikr bildirish",vocab:[
+      {de:"meiner Meinung nach",uz:"mening fikrimcha",ex:"Meiner Meinung nach ist das gut."},
+      {de:"ich denke, dass",uz:"menimcha",ex:"Ich denke, dass er recht hat."},
+      {de:"einerseits",uz:"bir tomondan",ex:"Einerseits ist es teuer."},
+      {de:"andererseits",uz:"boshqa tomondan",ex:"Andererseits ist es gut."},
+      {de:"zum Beispiel",uz:"masalan",ex:"Zum Beispiel: Sport ist gesund."}
+    ],grammar:{title:"Fikr bildirish iboralari",exp:"B1 imtihonida o'z fikrini bildirish muhim.",examples:["Meiner Meinung nach ist Lernen wichtig.","Ich finde, dass Deutsch schwer ist.","Einerseits... andererseits..."]}},
+    {day:23,title:"Muammo va yechim",vocab:[
+      {de:"das Problem",uz:"muammo",ex:"Das ist ein Problem."},
+      {de:"die Lösung",uz:"yechim",ex:"Ich habe eine Lösung."},
+      {de:"wichtig",uz:"muhim",ex:"Das ist sehr wichtig."},
+      {de:"notwendig",uz:"zarur",ex:"Es ist notwendig."},
+      {de:"verbessern",uz:"yaxshilamoq",ex:"Wir müssen das verbessern."}
+    ],grammar:{title:"Infinitiv konstruksiyalari",exp:"'zu + Infinitiv' — maqsadni ifodalaydi.",examples:["Es ist wichtig, Deutsch zu lernen.","Ich versuche, jeden Tag zu üben.","Es ist schwer, B1 zu erreichen."]}},
+    {day:24,title:"Salomatlik",vocab:[
+      {de:"der Arzt",uz:"shifokor",ex:"Ich gehe zum Arzt."},
+      {de:"krank",uz:"kasal",ex:"Ich bin krank."},
+      {de:"das Krankenhaus",uz:"kasalxona",ex:"Er liegt im Krankenhaus."},
+      {de:"gesund",uz:"sog'lom",ex:"Bleib gesund!"},
+      {de:"die Medizin",uz:"dori",ex:"Ich nehme Medizin."}
+    ],grammar:{title:"Refleksiv fe'llar",exp:"O'ziga qaytuvchi fe'llar 'sich' bilan ishlatiladi.",examples:["Ich fühle mich gut. — O'zimni yaxshi his qilyapman.","Er wäscht sich. — U yuvinyapti.","Sie freut sich. — U xursand bo'lyapti."]}},
+    {day:25,title:"Ta'lim va maktab",vocab:[
+      {de:"die Schule",uz:"maktab",ex:"Ich gehe zur Schule."},
+      {de:"die Universität",uz:"universitet",ex:"Er studiert an der Uni."},
+      {de:"das Fach",uz:"fan (darsi)",ex:"Mein Lieblingsfach ist Deutsch."},
+      {de:"die Prüfung",uz:"imtihon",ex:"Morgen habe ich eine Prüfung."},
+      {de:"bestehen",uz:"o'tmoq (imtihon)",ex:"Ich will die Prüfung bestehen."}
+    ],grammar:{title:"Konjunktiv II (Shartli mayl)",exp:"Xohish yoki xayoliy holat ifodalash uchun.",examples:["Ich würde gern reisen. — Men sayohat qilishni xohlar edim.","Könntest du mir helfen? — Menga yordam bera olasizmi?","Ich hätte gern einen Kaffee. — Bir qahva olardim."]}},
+    {day:26,title:"Ish va karyera",vocab:[
+      {de:"die Bewerbung",uz:"ariza (ish uchun)",ex:"Ich schreibe eine Bewerbung."},
+      {de:"der Beruf",uz:"kasb",ex:"Was ist Ihr Beruf?"},
+      {de:"die Erfahrung",uz:"tajriba",ex:"Ich habe Erfahrung."},
+      {de:"verdienen",uz:"pul topmoq",ex:"Er verdient gut."},
+      {de:"die Stelle",uz:"ish o'rni",ex:"Ich suche eine Stelle."}
+    ],grammar:{title:"Genitiv kelishigi",exp:"Tegishlilikni bildiradi (... ning).",examples:["Das Auto des Mannes. — Erkak kishining mashinasi.","Die Farbe der Blume. — Gulning rangi.","Das Buch des Kindes. — Bolaning kitobi."]}},
+    {day:27,title:"Mock Test",vocab:[
+      {de:"der Aufsatz",uz:"insho",ex:"Ich schreibe einen Aufsatz."},
+      {de:"hören",uz:"tinglash (imtihon)",ex:"Ich höre gut zu."},
+      {de:"sprechen",uz:"gapirish (imtihon)",ex:"Ich spreche klar."},
+      {de:"lesen",uz:"o'qish (imtihon)",ex:"Ich lese den Text."},
+      {de:"schreiben",uz:"yozish (imtihon)",ex:"Ich schreibe richtig."}
+    ],grammar:{title:"B1 imtihon bo'limlari",exp:"Goethe-Zertifikat B1 to'rt qismdan iborat.",examples:["Lesen — matn o'qib savolga javob","Hören — audio tinglash","Schreiben — insho yozish (150 so'z)","Sprechen — suhbat va prezentatsiya"]}},
+    {day:28,title:"B1 — Final! 🏆",vocab:[
+      {de:"geschafft",uz:"uddaladim!",ex:"Ich habe es geschafft!"},
+      {de:"erfolgreich",uz:"muvaffaqiyatli",ex:"Ich bin erfolgreich."},
+      {de:"stolz",uz:"faxrli",ex:"Ich bin stolz auf mich."},
+      {de:"die Zukunft",uz:"kelajak",ex:"Die Zukunft ist hell."},
+      {de:"Herzlichen Glückwunsch",uz:"Tabriklayman!",ex:"Herzlichen Glückwunsch!"}
+    ],grammar:{title:"🎓 Tabriklayman! B1 darajasiga yetdingiz!",exp:"4 oy ichida siz A1 dan B1 gacha bo'lgan yo'lni bosib o'tdingiz. Endi Goethe-Zertifikat B1 imtihoniga ro'yxatdan o'ting!",examples:["Ich spreche Deutsch! — Men nemischa gaplashaman!","Ich habe B1 erreicht! — Men B1 darajasiga yetdim!","Auf nach Deutschland! — Germaniyaga yo'l!"]}}
+  ]}
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+const SKEY = 'deutsch_b1_v2';
+let state = {completedDays:[],streak:0,lastDate:null,xp:0};
+let currentDay = null, cardIdx = 0, cardFlipped = false, currentTab = 'vocab';
+let quizQuestions = [], quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+function loadState(){
+  try{const r=localStorage.getItem(SKEY);if(r)state=JSON.parse(r);}catch(e){}
+}
+function saveState(){localStorage.setItem(SKEY,JSON.stringify(state));}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+loadState();
+renderCurriculum();
+updateHeader();
+
+function updateHeader(){
+  document.getElementById('stat-streak').textContent='🔥 '+state.streak;
+  document.getElementById('stat-xp').textContent='⭐ '+state.xp;
+  const total=curriculum.reduce((a,w)=>a+w.days.length,0);
+  const done=state.completedDays.length;
+  document.getElementById('prog-label').textContent=done+'/'+total+' kun bajarildi • B1 yo\'lida';
+  document.getElementById('prog-fill').style.width=(done/total*100)+'%';
+}
+
+function renderCurriculum(){
+  const list=document.getElementById('curriculum-list');
+  let html='';
+  let allDaysSoFar=0;
+  curriculum.forEach(week=>{
+    html+=`<div class="section-title">${week.week}-hafta — ${week.title}</div>`;
+    week.days.forEach((day,i)=>{
+      const done=state.completedDays.includes(day.day);
+      const prevDone=day.day===1||state.completedDays.includes(day.day-1);
+      const active=done||prevDone;
+      const cls=done?'done':active?'active':'locked';
+      const numCls=done?'done-n':active?'active-n':'locked-n';
+      const numTxt=done?'✓':day.day;
+      const arrow=active?'<div class="day-arrow">›</div>':'';
+      const onclick=active?`onclick="openDay(${day.day})"`:''
+      html+=`<div class="day-card ${cls}" ${onclick}>
+        <div class="day-num ${numCls}">${numTxt}</div>
+        <div class="day-info">
+          <div class="day-title">${day.title}</div>
+          <div class="day-meta">${day.vocab.length} so'z • ${day.grammar.title}</div>
+        </div>${arrow}
+      </div>`;
+    });
+  });
+  list.innerHTML=html;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+function showView(id){
+  ['view-home','view-lesson','view-quiz','view-stats'].forEach(v=>{
+    document.getElementById(v).classList.toggle('hidden',v!==id);
+  });
+  ['nav-home','nav-stats'].forEach(b=>document.getElementById(b).classList.remove('active'));
+  if(id==='view-home')document.getElementById('nav-home').classList.add('active');
+  if(id==='view-stats')document.getElementById('nav-stats').classList.add('active');
+}
+function showHome(){showView('view-home');renderCurriculum();updateHeader();}
+function showStats(){
+  showView('view-stats');
+  document.getElementById('nav-stats').classList.add('active');
+  document.getElementById('nav-home').classList.remove('active');
+  const total=curriculum.reduce((a,w)=>a+w.days.length,0);
+  document.getElementById('s-streak').textContent=state.streak;
+  document.getElementById('s-xp').textContent=state.xp;
+  document.getElementById('s-done').textContent=state.completedDays.length+'/'+total;
+  renderLevelBars();
+}
+function showInfo(){
+  notify('💡 Har kuni 30-45 daqiqa o\'rganing. Duolingo + DW.com ham ishlating!','info');
+}
+function showLesson(){showView('view-lesson');}
+
+// ── LESSON ────────────────────────────────────────────────────────────────
+function findDay(dayNum){
+  for(const w of curriculum)for(const d of w.days)if(d.day===dayNum)return d;
+  return null;
+}
+function openDay(dayNum){
+  currentDay=findDay(dayNum);
+  if(!currentDay)return;
+  cardIdx=0;cardFlipped=false;currentTab='vocab';
+  document.getElementById('lesson-day-label').textContent=dayNum+'-KUN';
+  document.getElementById('lesson-title').textContent=currentDay.title;
+  document.getElementById('grammar-title').textContent=currentDay.grammar.title;
+  document.getElementById('grammar-text').textContent=currentDay.grammar.exp;
+  const exEl=document.getElementById('grammar-examples');
+  exEl.innerHTML=currentDay.grammar.examples.map(e=>`<div class="grammar-ex">💡 ${e}</div>`).join('');
+  const done=state.completedDays.includes(dayNum);
+  const btn=document.getElementById('complete-btn');
+  btn.textContent=done?'✅ Bajarildi':'✓ Kunni yakunlash';
+  btn.disabled=done;
+  switchTab('vocab');
+  renderCard();
+  showView('view-lesson');
+}
+
+function switchTab(t){
+  currentTab=t;
+  document.getElementById('tab-vocab').classList.toggle('hidden',t!=='vocab');
+  document.getElementById('tab-grammar').classList.toggle('hidden',t!=='grammar');
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',(i===0&&t==='vocab')||(i===1&&t==='grammar'));
+  });
+}
+
+function renderCard(){
+  const v=currentDay.vocab[cardIdx];
+  const card=document.getElementById('flashcard');
+  if(!cardFlipped){
+    card.innerHTML=`<div class="card-de">${v.de}</div><div class="card-hint">👆 bosing — tarjimani ko'ring</div>`;
+  } else {
+    card.innerHTML=`<div class="card-uz">${v.uz}</div><div class="card-ex">${v.ex}</div>`;
+  }
+  document.getElementById('card-counter').textContent=(cardIdx+1)+'/'+currentDay.vocab.length;
+  document.getElementById('btn-prev').disabled=cardIdx===0;
+  document.getElementById('btn-next').disabled=cardIdx===currentDay.vocab.length-1;
+}
+
+function flipCard(){cardFlipped=!cardFlipped;renderCard();}
+function prevCard(){if(cardIdx>0){cardIdx--;cardFlipped=false;renderCard();}}
+function nextCard(){if(cardIdx<currentDay.vocab.length-1){cardIdx++;cardFlipped=false;renderCard();}}
+
+function completeDay(){
+  if(!currentDay)return;
+  const dayNum=currentDay.day;
+  if(state.completedDays.includes(dayNum)){showHome();return;}
+  state.completedDays.push(dayNum);
+  state.xp=(state.xp||0)+50;
+  const today=todayStr();
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const yStr=yesterday.toISOString().split('T')[0];
+  if(state.lastDate===yStr){state.streak=(state.streak||0)+1;}
+  else if(state.lastDate!==today){state.streak=1;}
+  state.lastDate=today;
+  saveState();
+  notify('🎉 '+dayNum+'-kun bajarildi! +50 XP','success');
+  setTimeout(()=>showHome(),1200);
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────
+function startQuiz(){
+  if(!currentDay)return;
+  const allVocab=curriculum.flatMap(w=>w.days.flatMap(d=>d.vocab));
+  quizQuestions=[...currentDay.vocab].sort(()=>Math.random()-.5);
+  quizIdx=0;quizScore=0;quizAnswered=false;
+  renderQuiz();
+  showView('view-quiz');
+}
+
+function renderQuiz(){
+  const el=document.getElementById('quiz-content');
+  if(quizIdx>=quizQuestions.length){
+    // Done
+    const pct=quizScore/quizQuestions.length;
+    const emoji=pct>=0.8?'🏆':pct>=0.5?'👍':'💪';
+    const msg=pct>=0.8?'Ajoyib natija!':pct>=0.5?'Yaxshi, lekin takrorlang!':'Ko\'proq mashq qiling!';
+    el.innerHTML=`<div class="quiz-done">
+      <div class="quiz-emoji">${emoji}</div>
+      <div class="quiz-score">${quizScore}/${quizQuestions.length}</div>
+      <div class="quiz-msg">${msg}</div>
+      <button class="complete-btn" style="margin-top:30px" onclick="completeDay()">Kunni yakunlash ✓</button>
+    </div>`;
+    return;
+  }
+  const q=quizQuestions[quizIdx];
+  // Generate 4 options
+  const allVocab=curriculum.flatMap(w=>w.days.flatMap(d=>d.vocab));
+  const wrong=allVocab.filter(v=>v.uz!==q.uz).sort(()=>Math.random()-.5).slice(0,3).map(v=>v.uz);
+  const opts=[q.uz,...wrong].sort(()=>Math.random()-.5);
+  el.innerHTML=`
+    <div class="quiz-counter">${quizIdx+1}/${quizQuestions.length} — ⭐ ${quizScore}</div>
+    <div class="quiz-q">${q.de}</div>
+    <div class="quiz-sub">O'zbekchasi nima?</div>
+    ${opts.map(o=>`<button class="quiz-opt" onclick="answerQuiz('${o.replace(/'/g,"\\'")}','${q.uz.replace(/'/g,"\\'")}',this)">${o}</button>`).join('')}
+  `;
+}
+
+function answerQuiz(choice,correct,btn){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const allBtns=document.querySelectorAll('.quiz-opt');
+  allBtns.forEach(b=>{b.onclick=null;});
+  if(choice===correct){
+    btn.classList.add('correct');quizScore++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});
+  }
+  setTimeout(()=>{quizIdx++;quizAnswered=false;renderQuiz();},900);
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────
+function renderLevelBars(){
+  const levels=[
+    {name:'A1',days:[1,2,3,4,5,6,7],color:'#50c878'},
+    {name:'A2',days:[8,9,10,11,12,13,14,15,16,17,18,19,20,21],color:'#f0c040'},
+    {name:'B1',days:[22,23,24,25,26,27,28],color:'#8090ff'},
+  ];
+  const el=document.getElementById('level-bar');
+  el.innerHTML=levels.map(l=>{
+    const done=l.days.filter(d=>state.completedDays.includes(d)).length;
+    const pct=Math.round(done/l.days.length*100);
+    return `<div class="level-item">
+      <div class="level-name"><span>${l.name}</span><span>${done}/${l.days.length} kun (${pct}%)</span></div>
+      <div class="level-track"><div class="level-fill" style="width:${pct}%;background:${l.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── NOTIFICATION ──────────────────────────────────────────────────────────
+let notifTimer=null;
+function notify(msg,type='success'){
+  const el=document.getElementById('notif');
+  el.textContent=msg;
+  el.className='notif '+type;
+  el.classList.remove('hidden');
+  if(notifTimer)clearTimeout(notifTimer);
+  notifTimer=setTimeout(()=>el.classList.add('hidden'),2500);
+}
+</script>
+</body>
+</html>
